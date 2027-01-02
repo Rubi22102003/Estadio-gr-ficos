@@ -31,7 +31,7 @@ export async function online(req,env,u,p,db,cx){
  if(p==='/cola'||p==='/partido'){if(req.headers.get('upgrade')!=='websocket')mal('No válido',426);
   if(p==='/partido'){const id=u.searchParams.get('id')||'';if(!/^[0-9a-f]{32}$/.test(id))mal('No válido');return env.PARTIDO.get(env.PARTIDO.idFromName(id)).fetch(req)}
   await freno(db,req,'cola',240);const y=await quien(db,req);let q;if(y){const f=await ficha(db,y),o=await fichaO(db,y,f),bl=(await db.prepare('SELECT CASE WHEN a=?1 THEN b ELSE a END x FROM ola WHERE st=2 AND (a=?1 OR b=?1) LIMIT 200').bind(y.n).all()).results.map(r=>r.x);q={n:y.n,kh:y.kh,nom:y.usr||'Jugador',r:o.r,cop:f.cop,ar:f.ar,bl}}else q={n:0,kh:'',nom:'Invitado '+(100+crypto.getRandomValues(new Uint16Array(1))[0]%900),r:900,cop:0,ar:0,bl:[]};q.co=req.cf&&req.cf.continent||'';
-  const h=new Headers(req.headers);h.set('x-yo',encodeURIComponent(JSON.stringify(q)));h.delete('cookie');return env.COLA.get(env.COLA.idFromName('una')).fetch(new Request(req.url,{headers:h}))}
+  const h=new Headers(req.headers);h.set('x-yo',encodeURIComponent(JSON.stringify(q)));h.delete('cookie');return env.COLA.get(env.COLA.idFromName('eu'),{locationHint:'weur'}).fetch(new Request(req.url,{headers:h}))}
  if(!['/duelos','/duelo','/amigos','/amigo','/denuncia','/reta','/avisos','/intimidad'].includes(p))return null;
  if(Math.random()<.02)cx?cx.waitUntil(barre(db)):await barre(db);const y=await quien(db,req);if(!y)mal('Primero entra con tu cuenta.',401);const o=await fichaO(db,y),pub=o=>({pid:o.pid,oc:o.oc,pj:o.pj,v:o.v,e:o.e,d:o.d,ra:o.ra,pv:o.pv});
  const body=async()=>{const t=await req.text();if(t.length>1000)mal('Demasiado largo',413);try{const j=JSON.parse(t);return j&&typeof j==='object'?j:mal('No válido')}catch(e){mal('No válido')}};
