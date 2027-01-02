@@ -20,20 +20,20 @@ const PROG = (() => {
     fuerzaBot = a => 900 + a * 80; // valoración interna de esos bots
   // la valoración interna (mr) no se enseña: servirá para emparejar a gente parecida
   const espera = (a, b) => 1 / (1 + Math.pow(10, (b - a) / 400));
-  const partido = (x, res, rival) => { // x: {cop, cmx, mr, esc, ar}. res: 1 gana, 0 empata, -1 pierde
+  const partido = (x, res, rival, gente, d0) => { // x: {cop, cmx, mr, esc, ar}. res: 1 gana, 0 empata, -1 pierde
     const mr = x.mr || 900, aj = Math.max(-COP.ajuste, Math.min(COP.ajuste, Math.round((rival - mr) / 50))),
-      d = res > 0 ? COP.gana + aj : res < 0 ? -COP.pierde + aj : COP.empate;
+      d = d0 != null ? d0 : res > 0 ? COP.gana + aj : res < 0 ? -COP.pierde + aj : COP.empate;
     let cop = x.cop + d, esc = x.esc || 0, prot = 0;
     const suelo = NIC[x.ar];
     if (res < 0 && esc > 0 && cop < suelo && x.cop >= suelo) { cop = suelo; prot = 1 }
     if (esc > 0) esc--;
-    if (res > 0 && cop > COP.topeBots) cop = Math.max(x.cop, COP.topeBots);
+    if (!gente && res > 0 && cop > COP.topeBots) cop = Math.max(x.cop, COP.topeBots);
     cop = Math.max(0, cop);
     const cmx = Math.max(x.cmx || 0, cop), n = arenaDe(cop);
     let ar = x.ar, sube = 0, baja = 0;
     if (n > ar) { if (n > arenaDe(x.cmx || 0)) { sube = 1; esc = COP.escudo } ar = n }
     else if (ar > 0 && cop < NIC[ar] - COP.colchon) { ar--; baja = 1 }
-    return { cop, cmx, ar, esc, d: cop - x.cop, prot, sube, baja, mr: Math.round(mr + 24 * ((res > 0 ? 1 : res < 0 ? 0 : .5) - espera(mr, rival))) };
+    return { cop, cmx, ar, esc, d0: d, d: cop - x.cop, prot, sube, baja, mr: Math.round(mr + 24 * ((res > 0 ? 1 : res < 0 ? 0 : .5) - espera(mr, rival))) };
   };
   // ---------- temporadas. Las copas no se tocan al cambiar
   const T0 = Date.UTC(2026, 11, 31, 23), SD = 35 * 864e5, // empieza el 1 de enero de 2027 (hora de España); cinco semanas cada una
